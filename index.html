@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>THE STORE - Modern E-commerce</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Fonts & Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+  --bg: #000000;
+  --bg2: #050505;
+  --card: #111111;
+  --card-soft: #181818;
+  --border: #2b2b2b;
+  --text: #ffffff;
+  --muted: #a3a3a3;
+  --accent: #10b981;
+  --accent-soft: #22c55e;
+  --danger: #ef4444;
+  --blue: #3b82f6;
+  --radius-lg: 18px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow-soft: 0 24px 60px rgba(0,0,0,0.75);
+  --transition: 0.2s ease;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body {
+  background: radial-gradient(circle at top, #111 0, #000 55%);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+}
+a { color:inherit; text-decoration:none; }
+
+.app-shell { min-height:100vh; display:flex; flex-direction:column; }
+.app-main { flex:1; max-width:1200px; margin:0 auto; padding:32px 16px 80px; }
+
+/* Header */
+.header {
+  position:sticky; top:0; z-index:20;
+  backdrop-filter: blur(18px);
+  background: linear-gradient(to bottom, rgba(0,0,0,0.9), rgba(0,0,0,0.6));
+  border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.header-inner {
+  max-width:1200px; margin:0 auto;
+  padding:14px 16px;
+  display:flex; align-items:center; gap:16px;
+}
+.logo {
+  font-weight:800; font-size:22px;
+  letter-spacing:.08em; text-transform:uppercase;
+  color:var(--accent); cursor:pointer;
+}
+.nav { display:flex; gap:14px; margin-left:24px; }
+.nav-link {
+  font-size:14px; color:var(--muted);
+  padding:6px 10px; border-radius:999px;
+  transition:background .15s ease, color .15s ease, transform .1s ease;
+}
+.nav-link:hover { background:rgba(255,255,255,0.06); color:#fff; transform:translateY(-1px); }
+.header-right { margin-left:auto; display:flex; align-items:center; gap:14px; }
+.search-input {
+  background:rgba(255,255,255,0.03);
+  border-radius:999px; border:1px solid rgba(255,255,255,0.06);
+  padding:6px 12px; color:white; font-size:13px;
+}
+.search-input::placeholder { color:#555; }
+.cart-chip {
+  display:flex; align-items:center; gap:6px;
+  background:#111; border-radius:999px;
+  padding:6px 12px; border:1px solid rgba(255,255,255,0.08);
+  cursor:pointer; transition:background .12s ease, transform .12s ease;
+}
+.cart-chip:hover { background:#18181b; transform:translateY(-1px); }
+.cart-count-pill {
+  background:var(--accent); color:#000;
+  border-radius:999px; padding:2px 7px;
+  font-size:11px; font-weight:700;
+}
+
+/* Page headings */
+.page-title { font-size:28px; font-weight:700; margin-bottom:6px; }
+.page-subtitle { font-size:14px; color:var(--muted); margin-bottom:24px; }
+
+/* Product grid / cards */
+.product-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:22px;
+}
+.product-card {
+  background: radial-gradient(circle at top left, #1f2933 0, #020617 55%);
+  border-radius:var(--radius-lg);
+  border:1px solid rgba(255,255,255,0.06);
+  box-shadow:var(--shadow-soft);
+  overflow:hidden; position:relative;
+  padding:14px; cursor:pointer;
+  transition:transform .25s ease, box-shadow .25s ease, border-color .2s ease;
+}
+.product-card:hover {
+  transform:translateY(-6px) scale(1.01);
+  border-color:var(--accent);
+  box-shadow:0 32px 80px rgba(0,0,0,0.9);
+}
+.product-thumb { border-radius:16px; overflow:hidden; margin-bottom:16px; }
+.product-thumb img { width:100%; display:block; object-fit:cover; }
+.product-pill {
+  position:absolute; top:18px; left:18px;
+  padding:4px 10px; border-radius:999px;
+  font-size:11px; font-weight:600;
+  background:rgba(15,23,42,0.86);
+  border:1px solid rgba(148,163,184,0.4); color:var(--accent);
+}
+.product-title { font-size:16px; font-weight:600; margin-bottom:4px; }
+.product-desc { font-size:13px; color:var(--muted); margin-bottom:10px; }
+.price-row { display:flex; align-items:baseline; gap:6px; }
+.price-main { font-size:18px; font-weight:700; }
+.price-old { font-size:12px; text-decoration:line-through; color:#6b7280; }
+
+/* Detail layout */
+.detail-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+  gap:28px;
+}
+@media (max-width:900px){
+  .detail-layout { grid-template-columns:minmax(0,1fr); }
+}
+.detail-image {
+  background: radial-gradient(circle at top, #1f2937 0, #020617 58%);
+  border-radius:24px; padding:18px;
+  border:1px solid rgba(255,255,255,0.05);
+}
+.detail-image img { width:100%; border-radius:18px; }
+
+/* Surface / card */
+.surface {
+  background:rgba(15,23,42,0.92);
+  border-radius:20px;
+  border:1px solid rgba(148,163,184,0.35);
+  padding:22px;
+  box-shadow:var(--shadow-soft);
+}
+
+/* Form */
+.label {
+  font-size:11px; text-transform:uppercase;
+  letter-spacing:.13em; color:var(--muted);
+  margin-bottom:4px;
+}
+.input, .select, textarea.input {
+  width:100%; border-radius:12px;
+  border:1px solid rgba(255,255,255,0.1);
+  background:rgba(15,23,42,0.9);
+  padding:9px 12px; color:white;
+  font-size:14px; resize:vertical;
+}
+.input::placeholder { color:#4b5563; }
+.btn {
+  border-radius:999px; border:none;
+  padding:10px 18px; font-size:14px;
+  font-weight:600; cursor:pointer;
+  display:inline-flex; align-items:center; gap:8px;
+  background:linear-gradient(135deg,#22c55e,#16a34a);
+  color:#000; box-shadow:0 14px 35px rgba(22,163,74,0.45);
+  transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+.btn:hover { transform:translateY(-2px); filter:brightness(1.05); }
+.btn-ghost {
+  background:transparent; color:var(--muted);
+  border:1px solid rgba(255,255,255,0.1);
+  box-shadow:none;
+}
+.btn-danger {
+  background:var(--danger); color:#fff;
+  box-shadow:0 14px 35px rgba(239,68,68,0.4);
+}
+
+/* Cart modal */
+.cart-backdrop {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,0.82);
+  display:none; align-items:center; justify-content:center;
+  z-index:40;
+}
+.cart-modal {
+  background:var(--card); border-radius:20px;
+  border:1px solid rgba(255,255,255,0.1);
+  padding:22px; width:95%; max-width:480px;
+  box-shadow:var(--shadow-soft);
+}
+
+/* Notifications */
+#notification-container {
+  position:fixed; top:20px; right:20px; z-index:50;
+}
+.notification {
+  background:var(--card); border-radius:12px;
+  border-left:4px solid var(--accent);
+  padding:10px 14px; margin-bottom:10px;
+  font-size:13px;
+  animation:slideIn .25s ease;
+}
+.notification.error { border-left-color:var(--danger); }
+
+@keyframes slideIn {
+  from { opacity:0; transform:translateX(40px); }
+  to { opacity:1; transform:translateX(0); }
+}
+
+/* Autosave */
+#autosave-indicator {
+  position:fixed; bottom:22px; right:22px;
+  background:var(--blue); color:#000;
+  padding:8px 14px; border-radius:999px;
+  font-size:12px; font-weight:600;
+  display:none; z-index:60;
+}
+
+/* Footer */
+.footer {
+  padding:18px; text-align:center;
+  font-size:12px; color:var(--muted);
+  border-top:1px solid rgba(255,255,255,0.06);
+  background:rgba(0,0,0,0.96);
+}
+
+/* Admin */
+.admin-tabs { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+.admin-tab-btn {
+  border-radius:999px; padding:6px 12px;
+  border:1px solid rgba(255,255,255,0.08);
+  background:#050816; color:var(--muted);
+  font-size:13px; cursor:pointer;
+}
+.admin-tab-btn.active {
+  background:var(--accent); color:#000; border-color:var(--accent);
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo" onclick="navigate('home')">THE STORE</div>
+      <nav class="nav">
+        <a href="#" class="nav-link" onclick="navigate('home')">Home</a>
+        <a href="#" class="nav-link" onclick="navigate('contact')">Contact</a>
+        <a href="#" class="nav-link" onclick="navigate('faq')">FAQ</a>
+        <a href="#" class="nav-link" onclick="navigate('admin')">Admin</a>
+      </nav>
+      <div class="header-right">
+        <input id="searchBox" class="search-input" placeholder="Search products…">
+        <div class="cart-chip" onclick="toggleCart(true)">
+          <span><i class="fa fa-shopping-cart"></i></span>
+          <span class="cart-count-pill" id="cartCount">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div id="app"></div>
+  </main>
+
+  <footer class="footer">
+    © <span id="year"></span> THE STORE · Static SPA demo
+  </footer>
+</div>
+
+<!-- Cart Modal -->
+<div id="cartBackdrop" class="cart-backdrop">
+  <div class="cart-modal">
+    <h2 style="margin-bottom:10px;">Your Cart</h2>
+    <div id="cartContent" style="max-height:260px; overflow:auto; margin-bottom:10px;"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+      <div id="cartTotal" style="font-weight:600;"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-ghost btn" onclick="toggleCart(false)">Close</button>
+        <button class="btn" onclick="navigate('checkout')">Checkout</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="notification-container"></div>
+<div id="autosave-indicator">Auto-saving…</div>
+
+<script>
+// ---------- STATE & STORAGE ----------
+let store = {
+  products: [],
+  cart: [],
+  orders: [],
+  messages: [],
+  settings: {
+    paypalClientId: ""
+  }
+};
+const STORAGE_KEY = "THE_STORE_DATA_V1";
+
+function loadStore() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try { store = JSON.parse(raw); } catch(e){ console.error(e); }
+  }
+  if (!store.products || !store.products.length) {
+    store.products = [
+      {
+        id: 1,
+        name: "AIRPODS PRO",
+        description: "Active noise cancellation. Transparency mode. Spatial audio. The most advanced in-ear experience.",
+        price: 249.99,
+        salePrice: 199.99,
+        topSeller: true,
+        images: ["https://via.placeholder.com/800x800?text=AIRPODS+PRO"],
+        sizes: ["Standard"],
+        options: [{ name:"Generation", values:["1","2"] }],
+        soldOut: false
+      },
+      {
+        id: 2,
+        name: "CLASSIC SNEAKERS",
+        description: "Everyday sneakers with a minimal silhouette and all-day comfort in mind.",
+        price: 89.99,
+        salePrice: 43.00,
+        topSeller: true,
+        images: ["https://via.placeholder.com/800x800?text=CLASSIC+SNEAKERS"],
+        sizes: ["7","8","9","10","11"],
+        options: [{ name:"Color", values:["Black","White"] }],
+        soldOut: false
+      },
+      {
+        id: 3,
+        name: "LIMITED EDITION JACKET",
+        description: "Insulated, wind-resistant outer layer built for cold nights and bright city lights.",
+        price: 189.99,
+        salePrice: 129.99,
+        topSeller: false,
+        images: ["https://via.placeholder.com/800x800?text=JACKET"],
+        sizes: ["S","M","L","XL"],
+        options: [{ name:"Color", values:["Green","Black"] }],
+        soldOut: false
+      }
+    ];
+  }
+}
+function saveStore() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  showAutosave();
+}
+setInterval(saveStore, 5000);
+
+// ---------- UTIL ----------
+function notify(msg, type="info") {
+  const box = document.createElement("div");
+  box.className = "notification" + (type === "error" ? " error" : "");
+  box.textContent = msg;
+  document.getElementById("notification-container").appendChild(box);
+  setTimeout(() => { box.style.opacity = 0; setTimeout(() => box.remove(), 250); }, 2400);
+}
+function showAutosave() {
+  const el = document.getElementById("autosave-indicator");
+  el.style.display = "block";
+  setTimeout(() => el.style.display = "none", 1200);
+}
+
+// ---------- ROUTER ----------
+function navigate(page) {
+  if (page === "home") renderHome();
+  else if (page === "product") renderHome();
+  else if (page === "contact") renderContact();
+  else if (page === "faq") renderFAQ();
+  else if (page === "admin") renderAdminLogin();
+  else if (page === "checkout") renderCheckout();
+}
+
+// ---------- HOME / PRODUCT LIST ----------
+function renderHome() {
+  const q = (document.getElementById("searchBox").value || "").toLowerCase();
+  const filtered = store.products.filter(p =>
+    !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)
+  );
+  let html = `
+    <div class="page-title">Products</div>
+    <div class="page-subtitle">Curated essentials in black &amp; green.</div>
+    <div class="product-grid">
+  `;
+  filtered.forEach(p => {
+    const isSale = p.salePrice && p.salePrice < p.price;
+    html += `
+      <div class="product-card" onclick="openProduct(${p.id})">
+        <div class="product-thumb">
+          <img src="${p.images[0]}">
+        </div>
+        ${p.topSeller ? `<div class="product-pill">TOP SELLER</div>` : ""}
+        <div class="product-title">${p.name}</div>
+        <div class="product-desc">${p.description}</div>
+        <div class="price-row">
+          ${isSale ? `<span class="price-old">£${p.price.toFixed(2)}</span>` : ""}
+          <span class="price-main">£${(isSale ? p.salePrice : p.price).toFixed(2)}</span>
+        </div>
+      </div>
+    `;
+  });
+  html += `</div>`;
+  document.getElementById("app").innerHTML = html;
+}
+
+function openProduct(id) {
+  const p = store.products.find(x => x.id === id);
+  if (!p) return notify("Product not found", "error");
+  let sizeOptions = p.sizes.map(s => `<option value="${s}">${s}</option>`).join("");
+  let optHtml = "";
+  p.options.forEach(opt => {
+    const key = opt.name.replace(/\s+/g,"");
+    optHtml += `
+      <div style="margin-top:14px;">
+        <div class="label">${opt.name}</div>
+        <select id="opt-${key}" class="select">
+          ${opt.values.map(v => `<option value="${v}">${v}</option>`).join("")}
+        </select>
+      </div>
+    `;
+  });
+  const isSale = p.salePrice && p.salePrice < p.price;
+  document.getElementById("app").innerHTML = `
+    <button class="btn btn-ghost" onclick="renderHome()" style="margin-bottom:20px;">← Back</button>
+    <div class="detail-layout">
+      <div class="detail-image">
+        <img src="${p.images[0]}">
+      </div>
+      <div>
+        <h1 style="font-size:26px; margin-bottom:8px;">${p.name}</h1>
+        <p style="color:var(--muted); margin-bottom:18px;">${p.description}</p>
+        <div class="price-row" style="margin-bottom:20px;">
+          ${isSale ? `<span class="price-old">£${p.price.toFixed(2)}</span>` : ""}
+          <span class="price-main" style="font-size:22px;">£${(isSale ? p.salePrice : p.price).toFixed(2)}</span>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div class="label">Size</div>
+          <select id="detailSize" class="select">${sizeOptions}</select>
+        </div>
+        ${optHtml}
+        <div style="margin-top:14px;">
+          <div class="label">Quantity</div>
+          <input id="detailQty" class="input" type="number" min="1" value="1" style="max-width:120px;">
+        </div>
+        <button class="btn" style="margin-top:20px;" onclick="addToCart(${p.id})">
+          <i class="fa fa-plus"></i> <span>Add to cart</span>
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+// ---------- CART ----------
+function toggleCart(open) {
+  document.getElementById("cartBackdrop").style.display = open ? "flex" : "none";
+  if (open) renderCart();
+}
+function renderCart() {
+  const container = document.getElementById("cartContent");
+  const totalEl = document.getElementById("cartTotal");
+  let total = 0;
+  let html = "";
+  store.cart.forEach(item => {
+    total += item.price * item.qty;
+    html += `
+      <div style="display:flex; gap:10px; margin-bottom:10px;">
+        <div style="width:52px; height:52px; border-radius:12px; overflow:hidden;">
+          <img src="${item.image}" style="width:100%; height:100%; object-fit:cover;">
+        </div>
+        <div style="flex:1;">
+          <div style="font-weight:600; font-size:14px;">${item.name}</div>
+          <div style="font-size:12px; color:var(--muted);">
+            Size: ${item.size || "-"} · Qty: ${item.qty}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:13px;">£${(item.price * item.qty).toFixed(2)}</div>
+          <button class="btn-ghost" style="font-size:11px; padding:3px 8px; margin-top:4px;" onclick="removeCartItem(${item.id})">Remove</button>
+        </div>
+      </div>
+    `;
+  });
+  container.innerHTML = html || "<div style='font-size:13px; color:var(--muted);'>Your cart is empty.</div>";
+  totalEl.textContent = "Total: £" + total.toFixed(2);
+  document.getElementById("cartCount").textContent = store.cart.length;
+}
+function addToCart(productId) {
+  const p = store.products.find(x => x.id === productId);
+  if (!p) return notify("Product missing", "error");
+  if (p.soldOut) return notify("This item is sold out", "error");
+  const size = document.getElementById("detailSize") ? document.getElementById("detailSize").value : (p.sizes[0] || "");
+  let qty = document.getElementById("detailQty") ? parseInt(document.getElementById("detailQty").value,10) : 1;
+  if (!qty || qty < 1) qty = 1;
+  const item = {
+    id: Date.now(),
+    productId,
+    name: p.name,
+    price: p.salePrice && p.salePrice < p.price ? p.salePrice : p.price,
+    size,
+    qty,
+    image: p.images[0]
+  };
+  store.cart.push(item);
+  saveStore();
+  notify("Added to cart");
+  renderCart();
+}
+function removeCartItem(id) {
+  store.cart = store.cart.filter(i => i.id !== id);
+  saveStore();
+  renderCart();
+}
+
+// ---------- CONTACT ----------
+function renderContact() {
+  document.getElementById("app").innerHTML = `
+    <div class="page-title">Contact</div>
+    <div class="page-subtitle">We usually reply in under 24 hours.</div>
+    <div class="surface" style="max-width:600px;">
+      <div class="label">Name</div>
+      <input id="cName" class="input" placeholder="Your name">
+      <div class="label" style="margin-top:10px;">Email</div>
+      <input id="cEmail" class="input" placeholder="you@example.com">
+      <div class="label" style="margin-top:10px;">Message</div>
+      <textarea id="cMsg" class="input" style="min-height:120px;" placeholder="Ask us anything…"></textarea>
+      <button class="btn" style="margin-top:16px;" onclick="submitContact()">Send message</button>
+    </div>
+  `;
+}
+function submitContact() {
+  const name = document.getElementById("cName").value.trim();
+  const email = document.getElementById("cEmail").value.trim();
+  const msg = document.getElementById("cMsg").value.trim();
+  if (!name || !email || !msg) return notify("Fill all fields", "error");
+  store.messages.push({ id: Date.now(), name, email, msg });
+  saveStore();
+  notify("Message sent");
+  renderContact();
+}
+
+// ---------- FAQ ----------
+function renderFAQ() {
+  document.getElementById("app").innerHTML = `
+    <div class="page-title">FAQ</div>
+    <div class="page-subtitle">A few quick answers.</div>
+    <div class="surface">
+      <p style="font-size:14px; margin-bottom:10px;">
+        <b>Shipping?</b> 3–5 business days in most regions.
+      </p>
+      <p style="font-size:14px; margin-bottom:10px;">
+        <b>Returns?</b> 30-day money back guarantee.
+      </p>
+      <p style="font-size:14px;">
+        <b>Payments?</b> PayPal (configure your Client ID in the admin panel).
+      </p>
+    </div>
+  `;
+}
+
+// ---------- CHECKOUT + PAYPAL ----------
+function renderCheckout() {
+  const total = store.cart.reduce((s,i) => s + i.price * i.qty, 0);
+  document.getElementById("app").innerHTML = `
+    <div class="page-title">Checkout</div>
+    <div class="page-subtitle">Finish with PayPal</div>
+    <div class="surface" style="max-width:600px;">
+      <p style="margin-bottom:10px;">Order total: <b>£${total.toFixed(2)}</b></p>
+      <div id="paypal-container" style="margin-top:18px;"></div>
+      <p style="font-size:12px; color:var(--muted); margin-top:14px;">
+        PayPal uses the Client ID stored in Admin → Payment.
+      </p>
+    </div>
+  `;
+  if (!store.settings.paypalClientId) {
+    notify("Set PayPal Client ID in Admin → Payment", "error");
+    return;
+  }
+  loadPayPalScript(store.settings.paypalClientId);
+}
+function loadPayPalScript(clientId) {
+  const existing = document.querySelector("script[data-paypal]");
+  if (existing) existing.remove();
+  const s = document.createElement("script");
+  s.src = "https://www.paypal.com/sdk/js?client-id=" + encodeURIComponent(clientId) + "&currency=GBP";
+  s.dataset.paypal = "true";
+  s.onload = renderPayPalButtons;
+  s.onerror = () => notify("Failed to load PayPal SDK", "error");
+  document.body.appendChild(s);
+}
+function renderPayPalButtons() {
+  if (!window.paypal) { notify("PayPal SDK not available", "error"); return; }
+  const total = store.cart.reduce((s,i) => s + i.price * i.qty, 0);
+  paypal.Buttons({
+    createOrder: (data, actions) => {
+      return actions.order.create({
+        purchase_units: [{ amount:{ value: total.toFixed(2) } }]
+      });
+    },
+    onApprove: (data, actions) => {
+      return actions.order.capture().then(details => {
+        notify("Payment complete - thank you!");
+        const order = {
+          id: Date.now(),
+          items: store.cart,
+          total,
+          buyer: details.payer,
+          createdAt: new Date().toISOString(),
+          status: "Paid"
+        };
+        store.orders.push(order);
+        store.cart = [];
+        saveStore();
+        renderCheckoutComplete();
+      });
+    }
+  }).render("#paypal-container");
+}
+function renderCheckoutComplete() {
+  document.getElementById("cartCount").textContent = "0";
+  document.getElementById("app").innerHTML = `
+    <div class="surface" style="max-width:520px;">
+      <h2 style="margin-bottom:10px;">Order confirmed</h2>
+      <p style="font-size:14px; color:var(--muted);">
+        Your payment was successful. A receipt was sent by PayPal.
+      </p>
+      <button class="btn" style="margin-top:16px;" onclick="renderHome()">Back to store</button>
+    </div>
+  `;
+}
+
+// ---------- ADMIN ----------
+let adminAuthed = false;
+let adminTab = "products";
+
+function renderAdminLogin() {
+  if (adminAuthed) return renderAdminDashboard();
+  document.getElementById("app").innerHTML = `
+    <div class="page-title">Admin</div>
+    <div class="page-subtitle">Local password only (demo).</div>
+    <div class="surface" style="max-width:420px;">
+      <div class="label">Username</div>
+      <input id="adminUser" class="input" value="admin">
+      <div class="label" style="margin-top:10px;">Password</div>
+      <input id="adminPass" class="input" type="password" placeholder="admin123">
+      <button class="btn" style="margin-top:16px;" onclick="adminLogin()">Login</button>
+    </div>
+  `;
+}
+function adminLogin() {
+  const user = document.getElementById("adminUser").value;
+  const pass = document.getElementById("adminPass").value;
+  if (user === "admin" && pass === "admin123") {
+    adminAuthed = true;
+    notify("Admin logged in");
+    renderAdminDashboard();
+  } else {
+    notify("Invalid credentials", "error");
+  }
+}
+function renderAdminDashboard() {
+  document.getElementById("app").innerHTML = `
+    <div class="page-title">Admin Dashboard</div>
+    <div class="page-subtitle">Local-only demo admin. Changes persist in this browser.</div>
+    <div class="admin-tabs">
+      ${renderAdminTabButton("products","Products")}
+      ${renderAdminTabButton("orders","Orders")}
+      ${renderAdminTabButton("messages","Messages")}
+      ${renderAdminTabButton("payment","Payment")}
+      ${renderAdminTabButton("backup","Backup")}
+    </div>
+    <div id="adminContent"></div>
+  `;
+  renderAdminTab();
+}
+function renderAdminTabButton(id,label) {
+  return `<button class="admin-tab-btn ${adminTab===id?"active":""}" onclick="setAdminTab('${id}')">${label}</button>`;
+}
+function setAdminTab(id) { adminTab = id; renderAdminDashboard(); }
+function renderAdminTab() {
+  const el = document.getElementById("adminContent");
+  if (!el) return;
+  if (adminTab === "products") return renderAdminProducts(el);
+  if (adminTab === "orders") return renderAdminOrders(el);
+  if (adminTab === "messages") return renderAdminMessages(el);
+  if (adminTab === "payment") return renderAdminPayment(el);
+  if (adminTab === "backup") return renderAdminBackup(el);
+}
+function renderAdminProducts(root) {
+  let html = `
+    <div style="margin-bottom:16px;">
+      <button class="btn" onclick="adminNewProduct()">+ New product</button>
+    </div>
+  `;
+  if (!store.products.length) {
+    html += `<div style="font-size:13px; color:var(--muted);">No products.</div>`;
+  } else {
+    store.products.forEach(p => {
+      html += `
+        <div class="surface" style="margin-bottom:12px;">
+          <div style="display:flex; gap:12px; align-items:center;">
+            <div style="width:60px; height:60px; border-radius:16px; overflow:hidden;">
+              <img src="${p.images[0]}" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:600;">${p.name}</div>
+              <div style="font-size:12px; color:var(--muted);">£${p.salePrice && p.salePrice < p.price ? p.salePrice.toFixed(2) : p.price.toFixed(2)}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-ghost" style="font-size:12px; padding:4px 10px;" onclick="adminEditProduct(${p.id})">Edit</button>
+              <button class="btn btn-danger" style="font-size:12px; padding:4px 10px;" onclick="adminDeleteProduct(${p.id})">Del</button>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+  }
+  root.innerHTML = html;
+}
+let adminEditingId = null;
+function adminNewProduct() {
+  adminEditingId = null;
+  adminShowProductForm({
+    id: Date.now(),
+    name:"",
+    description:"",
+    price:0,
+    salePrice:0,
+    images:["https://via.placeholder.com/800x800?text=Product"],
+    sizes:["Standard"],
+    options:[],
+    topSeller:false,
+    soldOut:false
+  });
+}
+function adminEditProduct(id) {
+  const p = store.products.find(x => x.id === id);
+  if (!p) return;
+  adminEditingId = id;
+  adminShowProductForm(JSON.parse(JSON.stringify(p)));
+}
+function adminShowProductForm(p) {
+  const root = document.getElementById("adminContent");
+  root.innerHTML = `
+    <div class="surface">
+      <h3 style="margin-bottom:10px;">${adminEditingId ? "Edit product" : "New product"}</h3>
+      <div class="label">Name</div>
+      <input id="fName" class="input" value="${p.name}">
+      <div class="label" style="margin-top:10px;">Description</div>
+      <textarea id="fDesc" class="input" style="min-height:80px;">${p.description}</textarea>
+      <div style="display:flex; gap:10px; margin-top:10px;">
+        <div style="flex:1;">
+          <div class="label">Price</div>
+          <input id="fPrice" class="input" type="number" value="${p.price}">
+        </div>
+        <div style="flex:1;">
+          <div class="label">Sale price</div>
+          <input id="fSale" class="input" type="number" value="${p.salePrice}">
+        </div>
+      </div>
+      <div class="label" style="margin-top:10px;">Sizes (comma)</div>
+      <input id="fSizes" class="input" value="${p.sizes.join(",")}">
+      <div class="label" style="margin-top:10px;">Image URL</div>
+      <input id="fImg" class="input" value="${p.images[0]}">
+      <div style="margin-top:12px; display:flex; gap:10px;">
+        <label style="font-size:12px; display:flex; align-items:center; gap:4px;">
+          <input id="fTop" type="checkbox" ${p.topSeller?"checked":""}> Top seller
+        </label>
+        <label style="font-size:12px; display:flex; align-items:center; gap:4px;">
+          <input id="fSold" type="checkbox" ${p.soldOut?"checked":""}> Sold out
+        </label>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:8px;">
+        <button class="btn" onclick="adminSaveProduct(${p.id})">Save</button>
+        <button class="btn btn-ghost" onclick="renderAdminDashboard()">Cancel</button>
+      </div>
+    </div>
+  `;
+}
+function adminSaveProduct(idVal) {
+  const name = document.getElementById("fName").value.trim();
+  const desc = document.getElementById("fDesc").value.trim();
+  const price = parseFloat(document.getElementById("fPrice").value) || 0;
+  const sale = parseFloat(document.getElementById("fSale").value) || 0;
+  const sizes = document.getElementById("fSizes").value.split(",").map(s => s.trim()).filter(Boolean);
+  const img = document.getElementById("fImg").value.trim() || "https://via.placeholder.com/800x800?text=Product";
+  const top = document.getElementById("fTop").checked;
+  const sold = document.getElementById("fSold").checked;
+  if (!name) return notify("Name is required", "error");
+  const existingIndex = store.products.findIndex(x => x.id === idVal);
+  const prod = {
+    id:idVal,
+    name, description:desc,
+    price, salePrice:sale,
+    images:[img],
+    sizes:sizes.length?sizes:["Standard"],
+    options:[],
+    topSeller:top,
+    soldOut:sold
+  };
+  if (existingIndex >= 0) store.products[existingIndex] = prod;
+  else store.products.push(prod);
+  saveStore();
+  notify("Product saved");
+  renderAdminDashboard();
+}
+function adminDeleteProduct(id) {
+  if (!confirm("Delete this product?")) return;
+  store.products = store.products.filter(x => x.id !== id);
+  saveStore();
+  notify("Deleted");
+  renderAdminDashboard();
+}
+
+function renderAdminOrders(root) {
+  if (!store.orders.length) {
+    root.innerHTML = `<div class="surface">No orders yet.</div>`;
+    return;
+  }
+  let html = "";
+  store.orders.forEach(o => {
+    html += `
+      <div class="surface" style="margin-bottom:12px;">
+        <div style="font-size:13px; margin-bottom:4px;">Order #${o.id}</div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">
+          ${new Date(o.createdAt).toLocaleString()} · £${o.total.toFixed(2)}
+        </div>
+        <div style="font-size:13px;">Items: ${o.items.length}</div>
+      </div>
+    `;
+  });
+  root.innerHTML = html;
+}
+function renderAdminMessages(root) {
+  if (!store.messages.length) {
+    root.innerHTML = `<div class="surface">No messages.</div>`;
+    return;
+  }
+  let html = "";
+  store.messages.forEach(m => {
+    html += `
+      <div class="surface" style="margin-bottom:12px;">
+        <div style="font-size:13px; font-weight:600;">${m.name} · ${m.email}</div>
+        <div style="font-size:13px; color:var(--muted); margin-top:4px;">${m.msg}</div>
+      </div>
+    `;
+  });
+  root.innerHTML = html;
+}
+function renderAdminPayment(root) {
+  root.innerHTML = `
+    <div class="surface">
+      <h3 style="margin-bottom:10px;">PayPal settings</h3>
+      <div class="label">Client ID</div>
+      <input id="paypalId" class="input" value="${store.settings.paypalClientId || ""}" placeholder="Your PayPal client ID">
+      <button class="btn" style="margin-top:14px;" onclick="adminSavePayment()">Save</button>
+    </div>
+  `;
+}
+function adminSavePayment() {
+  store.settings.paypalClientId = document.getElementById("paypalId").value.trim();
+  saveStore();
+  notify("PayPal Client ID saved");
+  renderAdminDashboard();
+}
+function renderAdminBackup(root) {
+  root.innerHTML = `
+    <div class="surface">
+      <h3 style="margin-bottom:10px;">Backup &amp; Restore</h3>
+      <button class="btn" onclick="downloadBackup()">Download JSON</button>
+      <div style="margin-top:12px;">
+        <input id="backupFile" type="file" accept="application/json" class="input">
+        <button class="btn btn-ghost" style="margin-top:8px;" onclick="restoreBackup()">Restore</button>
+      </div>
+    </div>
+  `;
+}
+function downloadBackup() {
+  const blob = new Blob([JSON.stringify(store,null,2)], { type:"application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "store-backup.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+function restoreBackup() {
+  const file = document.getElementById("backupFile").files[0];
+  if (!file) return notify("Choose a file", "error");
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      store = data;
+      saveStore();
+      notify("Backup restored");
+      renderAdminDashboard();
+    } catch(err) {
+      console.error(err);
+      notify("Invalid backup file", "error");
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ---------- INITIALIZE ----------
+document.getElementById("year").textContent = new Date().getFullYear();
+loadStore();
+renderHome();
+document.getElementById("searchBox").addEventListener("input", () => renderHome());
+renderCart();
+</script>
+</body>
+</html>
